@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b5e4a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>مصحفي - صدقة جارية عن روح اسلام فرحاني</title>
+<style>
+  :root { --main:#1b5e4a; --gold:#c9a227; --bg:#f7f5ef; --card:#fff; --text:#222; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Tahoma","Segoe UI",sans-serif; background:var(--bg); color:var(--text); padding-bottom:80px; }
+  header { background:linear-gradient(135deg,var(--main),#2f8a6c); color:#fff; text-align:center; padding:22px 16px; }
+  header h1 { margin:0 0 6px; font-size:1.5rem; }
+  .dedication { font-size:.95rem; line-height:1.9; opacity:.95; }
+  nav { display:flex; overflow-x:auto; background:#fff; border-bottom:2px solid var(--gold); position:sticky; top:0; z-index:5; }
+  nav button { flex:1; min-width:90px; padding:12px 6px; border:none; background:none; font-size:.95rem; cursor:pointer; color:var(--main); }
+  nav button.active { background:var(--main); color:#fff; }
+  main { max-width:820px; margin:auto; padding:16px; }
+  section { display:none; }
+  section.active { display:block; }
+  .card { background:var(--card); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 2px 6px rgba(0,0,0,.06); }
+  input, select { width:100%; padding:10px; border:1px solid #ccc; border-radius:10px; font-size:1rem; margin-bottom:10px; }
+  button.btn { background:var(--main); color:#fff; border:none; padding:10px 16px; border-radius:10px; cursor:pointer; font-size:1rem; margin:4px; }
+  button.btn.gold { background:var(--gold); color:#222; }
+  .surah-item { padding:12px; border-bottom:1px solid #eee; cursor:pointer; display:flex; justify-content:space-between; }
+  .surah-item:hover { background:#f1f8f5; }
+  .ayah { font-family:"Amiri","Traditional Arabic",serif; font-size:1.6rem; line-height:2.2; padding:10px 0; border-bottom:1px dashed #ddd; }
+  .ayah .num { color:var(--gold); font-size:1rem; margin-left:6px; }
+  .tafsir { font-size:.95rem; color:#555; line-height:1.9; background:#faf8f2; padding:8px 12px; border-radius:8px; margin-top:6px; }
+  .count { font-size:4rem; text-align:center; color:var(--main); font-weight:bold; margin:10px 0; }
+  .dua { font-size:1.2rem; line-height:2; }
+  .dua h3 { color:var(--main); margin-top:0; }
+  .sticky-player { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:2px solid var(--gold); padding:8px; z-index:10; }
+  .surah-head { text-align:center; border-bottom:2px solid var(--gold); padding-bottom:12px; margin-bottom:10px; }
+  .surah-head h2 { color:var(--main); margin:6px 0; }
+  .surah-head p { color:#666; margin:4px 0 10px; }
+  .hint { text-align:center; font-family:"Amiri","Traditional Arabic",serif; font-size:1.5rem; color:var(--main); }
+  .ayah-row { border-bottom:1px dashed #ddd; padding:10px 0; }
+  .ayah-text { font-family:"Amiri","Traditional Arabic",serif; font-size:1.7rem; line-height:2.2; }
+  .ayah-tools { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-top:4px; }
+  details.tafsir-box { margin-top:6px; }
+  details.tafsir-box summary { cursor:pointer; color:var(--main); font-size:.95rem; }
+  .tafsir-box .tafsir { margin-top:6px; }
+  audio { width:100%; }
+  .footer-note { text-align:center; color:#777; font-size:.85rem; margin:20px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>القرآن الكريم وأذكار المسلم</h1>
+  <div class="dedication">
+    صدقة جارية عن روح اسلام فرحاني رحمه الله
+  </div>
+</header>
+
+<nav>
+  <button class="active" data-tab="quran">القرآن</button>
+  <button data-tab="adhkar">أذكار اليوم</button>
+  <button data-tab="tasbih">التسبيح</button>
+  <button data-tab="duas">الأدعية</button>
+  <button data-tab="about">عن الموقع</button>
+</nav>
+
+<main>
+
+  <!-- القرآن -->
+  <section id="quran" class="active">
+    <div class="card">
+      <select id="reciterSelect" onchange="setReciter(this.value)">
+        <option value="ajami">الشيخ أحمد العجمي</option>
+        <option value="lohaidan">الشيخ محمد اللهيدان</option>
+      </select>
+      <input id="search" placeholder="ابحث عن سورة...">
+      <div id="surahList">جارٍ تحميل السور...</div>
+    </div>
+    <div id="surahView" class="card" style="display:none"></div>
+  </section>
+
+  <!-- الأذكار -->
+  <section id="adhkar">
+    <div class="card">
+      <h3>أذكار اليوم</h3>
+      <div id="adhkarToday"></div>
+      <button class="btn gold" onclick="nextDhikr()">ذكر آخر</button>
+    </div>
+  </section>
+
+  <!-- التسبيح -->
+  <section id="tasbih">
+    <div class="card">
+      <select id="dhikrSelect">
+        <option>سبحان الله</option>
+        <option>الحمد لله</option>
+        <option>الله أكبر</option>
+        <option>لا إله إلا الله</option>
+        <option>أستغفر الله</option>
+        <option>اللهم صلِّ وسلم على نبينا محمد</option>
+      </select>
+      <div class="count" id="count">0</div>
+      <div style="text-align:center">
+        <button class="btn" onclick="tap()">تسبيح</button>
+        <button class="btn gold" onclick="resetCount()">إعادة</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- الأدعية -->
+  <section id="duas">
+    <div id="duaList"></div>
+  </section>
+
+  <!-- عن الموقع -->
+  <section id="about">
+    <div class="card dua">
+      <h3>إهداء</h3>
+      <p>هذا الموقع صدقة جارية عن روح اسلام فرحاني رحمه الله، أسأل الله أن يجعله في ميزان حسناته.</p>
+      <p>اللهم اغفر لاسلام فرحاني وارحمه، وأسكنه فسيح جناته، واجعل هذا العمل في ميزان حسناته.</p>
+    </div>
+    <div class="footer-note">بارك الله فيكم، وتقبّل الله منا ومنكم صالح الأعمال</div>
+  </section>
+</main>
+
+<div class="sticky-player" id="playerBox" style="display:none">
+  <div id="nowPlaying" style="text-align:center;font-size:.9rem;margin-bottom:4px;"></div>
+  <audio id="player" controls></audio>
+</div>
+
+<script>
+/* ========== إعدادات قابلة للتعديل ========== */
+const RECITER_FOLDER = "Ahmed_ibn_Ali_al-Ajamy_128kbps"; // مجلد الشيخ أحمد العجمي في everyayah.com
+const DUAS = [
+  {title:"دعاء المغفرة والرحمة", text:"اللهم اغفر لاسلام فرحاني رحمه الله، وارحمه، وعافه، واعفُ عنه، وأكرم نُزله، ووسّع مدخله، واغسله بالماء والثلج والبرد، ونقِّه من الخطايا كما ينقّى الثوب الأبيض من الدنس."},
+  {title:"دعاء لروح اسلام فرحاني", text:"اللهم إن اسلام فرحاني قد نزل بك وأنت خير منزول به، اللهم اجعل قبره روضة من رياض الجنة، ولا تجعله حفرة من حفر النار."},
+  {title:"دعاء السعة في القبر", text:"اللهم افسح لاسلام فرحاني في قبره، ونوّر له فيه، وأسكنه فسيح جناتك، وألحقه بالصالحين."},
+  {title:"دعاء الثبات عند السؤال", text:"اللهم ثبّت اسلام فرحاني عند السؤال، فقد كان يحب ذكرك ويرجو رحمتك، واجعل جوابه الصواب، وأنزله منزلة الصديقين والشهداء."},
+  {title:"دعاء الجمع في الجنة", text:"اللهم اجمعنا وإياه في جنات النعيم، على سرر متقابلين، واجعله من الذين أنعمت عليهم من النبيين والصديقين والشهداء والصالحين."},
+  {title:"دعاء العفو عن الذنوب", text:"اللهم إن كان محسنًا فزد في إحسانه، وإن كان مسيئًا فتجاوز عنه، واغفر لاسلام فرحاني ما قدّم وما أخّر، وما أسرّ وما أعلن."},
+  {title:"دعاء لأهله ومحبيه", text:"اللهم اجبر قلوب أهله ومحبيه، وارزقهم الصبر والسلوان، واجعل ما قدّموه من صدقة وعمل في ميزان حسناته، واجعلها صدقة جارية تنفعه إلى يوم القيامة."}
+];
+const ADHKAR = [
+  "أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له. (ثلاثا)",
+  "اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور.",
+  "سبحان الله وبحمده (100 مرة)",
+  "أستغفر الله وأتوب إليه (100 مرة)",
+  "لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير (10 مرات)",
+  "اللهم صلِّ وسلِّم وبارك على نبينا محمد",
+  "اللهم إني أسألك العفو والعافية في الدنيا والآخرة."
+];
+
+/* ========== التنقل بين الأقسام ========== */
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.remove("active"));
+  document.querySelectorAll("section").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  document.getElementById(b.dataset.tab).classList.add("active");
+});
+
+/* ========== القرآن ========== */
+/* قائمة السور محفوظة داخل الموقع، فتظهر دائماً حتى بدون الاتصال بالإنترنت */
+const SURAHS = [
+  {number:1, name:"الفاتحة", numberOfAyahs:7},
+  {number:2, name:"البقرة", numberOfAyahs:286},
+  {number:3, name:"آل عمران", numberOfAyahs:200},
+  {number:4, name:"النساء", numberOfAyahs:176},
+  {number:5, name:"المائدة", numberOfAyahs:120},
+  {number:6, name:"الأنعام", numberOfAyahs:165},
+  {number:7, name:"الأعراف", numberOfAyahs:206},
+  {number:8, name:"الأنفال", numberOfAyahs:75},
+  {number:9, name:"التوبة", numberOfAyahs:129},
+  {number:10, name:"يونس", numberOfAyahs:109},
+  {number:11, name:"هود", numberOfAyahs:123},
+  {number:12, name:"يوسف", numberOfAyahs:111},
+  {number:13, name:"الرعد", numberOfAyahs:43},
+  {number:14, name:"إبراهيم", numberOfAyahs:52},
+  {number:15, name:"الحجر", numberOfAyahs:99},
+  {number:16, name:"النحل", numberOfAyahs:128},
+  {number:17, name:"الإسراء", numberOfAyahs:111},
+  {number:18, name:"الكهف", numberOfAyahs:110},
+  {number:19, name:"مريم", numberOfAyahs:98},
+  {number:20, name:"طه", numberOfAyahs:135},
+  {number:21, name:"الأنبياء", numberOfAyahs:112},
+  {number:22, name:"الحج", numberOfAyahs:78},
+  {number:23, name:"المؤمنون", numberOfAyahs:118},
+  {number:24, name:"النور", numberOfAyahs:64},
+  {number:25, name:"الفرقان", numberOfAyahs:77},
+  {number:26, name:"الشعراء", numberOfAyahs:227},
+  {number:27, name:"النمل", numberOfAyahs:93},
+  {number:28, name:"القصص", numberOfAyahs:88},
+  {number:29, name:"العنكبوت", numberOfAyahs:69},
+  {number:30, name:"الروم", numberOfAyahs:60},
+  {number:31, name:"لقمان", numberOfAyahs:34},
+  {number:32, name:"السجدة", numberOfAyahs:30},
+  {number:33, name:"الأحزاب", numberOfAyahs:73},
+  {number:34, name:"سبأ", numberOfAyahs:54},
+  {number:35, name:"فاطر", numberOfAyahs:45},
+  {number:36, name:"يس", numberOfAyahs:83},
+  {number:37, name:"الصافات", numberOfAyahs:182},
+  {number:38, name:"ص", numberOfAyahs:88},
+  {number:39, name:"الزمر", numberOfAyahs:75},
+  {number:40, name:"غافر", numberOfAyahs:85},
+  {number:41, name:"فصلت", numberOfAyahs:54},
+  {number:42, name:"الشورى", numberOfAyahs:53},
+  {number:43, name:"الزخرف", numberOfAyahs:89},
+  {number:44, name:"الدخان", numberOfAyahs:59},
+  {number:45, name:"الجاثية", numberOfAyahs:37},
+  {number:46, name:"الأحقاف", numberOfAyahs:35},
+  {number:47, name:"محمد", numberOfAyahs:38},
+  {number:48, name:"الفتح", numberOfAyahs:29},
+  {number:49, name:"الحجرات", numberOfAyahs:18},
+  {number:50, name:"ق", numberOfAyahs:45},
+  {number:51, name:"الذاريات", numberOfAyahs:60},
+  {number:52, name:"الطور", numberOfAyahs:49},
+  {number:53, name:"النجم", numberOfAyahs:62},
+  {number:54, name:"القمر", numberOfAyahs:55},
+  {number:55, name:"الرحمن", numberOfAyahs:78},
+  {number:56, name:"الواقعة", numberOfAyahs:96},
+  {number:57, name:"الحديد", numberOfAyahs:29},
+  {number:58, name:"المجادلة", numberOfAyahs:22},
+  {number:59, name:"الحشر", numberOfAyahs:24},
+  {number:60, name:"الممتحنة", numberOfAyahs:13},
+  {number:61, name:"الصف", numberOfAyahs:14},
+  {number:62, name:"الجمعة", numberOfAyahs:11},
+  {number:63, name:"المنافقون", numberOfAyahs:11},
+  {number:64, name:"التغابن", numberOfAyahs:18},
+  {number:65, name:"الطلاق", numberOfAyahs:12},
+  {number:66, name:"التحريم", numberOfAyahs:12},
+  {number:67, name:"الملك", numberOfAyahs:30},
+  {number:68, name:"القلم", numberOfAyahs:52},
+  {number:69, name:"الحاقة", numberOfAyahs:52},
+  {number:70, name:"المعارج", numberOfAyahs:44},
+  {number:71, name:"نوح", numberOfAyahs:28},
+  {number:72, name:"الجن", numberOfAyahs:28},
+  {number:73, name:"المزمل", numberOfAyahs:20},
+  {number:74, name:"المدثر", numberOfAyahs:56},
+  {number:75, name:"القيامة", numberOfAyahs:40},
+  {number:76, name:"الإنسان", numberOfAyahs:31},
+  {number:77, name:"المرسلات", numberOfAyahs:50},
+  {number:78, name:"النبأ", numberOfAyahs:40},
+  {number:79, name:"النازعات", numberOfAyahs:46},
+  {number:80, name:"عبس", numberOfAyahs:42},
+  {number:81, name:"التكوير", numberOfAyahs:29},
+  {number:82, name:"الانفطار", numberOfAyahs:19},
+  {number:83, name:"المطففين", numberOfAyahs:36},
+  {number:84, name:"الانشقاق", numberOfAyahs:25},
+  {number:85, name:"البروج", numberOfAyahs:22},
+  {number:86, name:"الطارق", numberOfAyahs:17},
+  {number:87, name:"الأعلى", numberOfAyahs:19},
+  {number:88, name:"الغاشية", numberOfAyahs:26},
+  {number:89, name:"الفجر", numberOfAyahs:30},
+  {number:90, name:"البلد", numberOfAyahs:20},
+  {number:91, name:"الشمس", numberOfAyahs:15},
+  {number:92, name:"الليل", numberOfAyahs:21},
+  {number:93, name:"الضحى", numberOfAyahs:11},
+  {number:94, name:"الشرح", numberOfAyahs:8},
+  {number:95, name:"التين", numberOfAyahs:8},
+  {number:96, name:"العلق", numberOfAyahs:19},
+  {number:97, name:"القدر", numberOfAyahs:5},
+  {number:98, name:"البينة", numberOfAyahs:8},
+  {number:99, name:"الزلزلة", numberOfAyahs:8},
+  {number:100, name:"العاديات", numberOfAyahs:11},
+  {number:101, name:"القارعة", numberOfAyahs:11},
+  {number:102, name:"التكاثر", numberOfAyahs:8},
+  {number:103, name:"العصر", numberOfAyahs:3},
+  {number:104, name:"الهمزة", numberOfAyahs:9},
+  {number:105, name:"الفيل", numberOfAyahs:5},
+  {number:106, name:"قريش", numberOfAyahs:4},
+  {number:107, name:"الماعون", numberOfAyahs:7},
+  {number:108, name:"الكوثر", numberOfAyahs:3},
+  {number:109, name:"الكافرون", numberOfAyahs:6},
+  {number:110, name:"النصر", numberOfAyahs:3},
+  {number:111, name:"المسد", numberOfAyahs:5},
+  {number:112, name:"الإخلاص", numberOfAyahs:4},
+  {number:113, name:"الفلق", numberOfAyahs:5},
+  {number:114, name:"الناس", numberOfAyahs:6}
+];
+let allSurahs = SURAHS;
+renderSurahs(allSurahs);
+
+function renderSurahs(list) {
+  document.getElementById("surahList").innerHTML = list.map(s =>
+    `<div class="surah-item" onclick="openSurah(${s.number})">
+       <span>${s.number}. ${s.name}</span>
+       <span>
+         <button class="btn" style="font-size:.85rem;padding:4px 10px" onclick="event.stopPropagation();playSurah(${s.number},${s.numberOfAyahs})">▶ استماع</button>
+       </span>
+     </div>`).join("");
+}
+
+/* ========== صوت الشيخ أحمد العجمي (تلاوة كاملة للسورة) ========== */
+let reciters = {};   // {ajami:{name,server,surahs}, lohaidan:{...}}
+let reciterFull = null;
+let reciterName = "الشيخ أحمد العجمي";
+async function loadReciters() {
+  try {
+    const r = await fetch("https://mp3quran.net/api/v3/reciters?language=ar");
+    const d = await r.json();
+    const find = key => d.reciters.find(x => x.name.includes(key));
+    const map = { ajami: "العجمي", lohaidan: "اللهيدان" };
+    for (const k in map) {
+      const rec = find(map[k]);
+      if (!rec) continue;
+      const m = rec.moshaf[0];
+      const server = m.server.endsWith("/") ? m.server : m.server + "/";
+      reciters[k] = { name: rec.name, server, surahs: m.surah_list.split(",").map(Number) };
+    }
+  } catch (e) { /* يبقى الصوت آية بآية لأحمد العجمي */ }
+  setReciter(document.getElementById("reciterSelect").value);
+}
+function setReciter(key) {
+  reciterFull = reciters[key] || null;
+  reciterName = reciterFull ? reciterFull.name : "الشيخ أحمد العجمي";
+}
+loadReciters();
+
+function fullSurahUrl(n) {
+  return reciterFull.server + String(n).padStart(3, "0") + ".mp3";
+}
+document.getElementById("search").oninput = e =>
+  renderSurahs(allSurahs.filter(s => s.name.includes(e.target.value)));
+
+async function openSurah(n) {
+  const box = document.getElementById("surahView");
+  box.style.display = "block";
+  box.innerHTML = "جارٍ التحميل...";
+  try {
+    const r = await fetch(`https://api.alquran.cloud/v1/surah/${n}/editions/quran-uthmani,ar.muyassar`);
+    const [text, tafsir] = (await r.json()).data;
+    localStorage.setItem("lastSurah", n);
+    const total = text.ayahs.length;
+    const type = text.revelationType === "Meccan" ? "مكية" : "مدنية";
+
+    let html = `
+      <div class="surah-head">
+        <h2>سورة ${text.name}</h2>
+        <p>${type} · ${total} آية</p>
+        <button class="btn" onclick="playSurah(${n},${total})">▶ استماع للسورة كاملة</button>
+        <button class="btn gold" onclick="closeSurah()">إغلاق السورة</button>
+      </div>`;
+
+    text.ayahs.forEach((a, i) => {
+      html += `
+      <div class="ayah-row">
+        <div class="ayah-text">${a.text} <span class="num">﴿${a.numberInSurah}﴾</span></div>
+        <div class="ayah-tools">
+          <button class="btn" style="font-size:.8rem;padding:4px 10px" onclick="playAyah(${n},${a.numberInSurah})">▶ استماع للآية</button>
+        </div>
+        <details class="tafsir-box">
+          <summary>عرض التفسير</summary>
+          <div class="tafsir">${tafsir.ayahs[i].text}</div>
+        </details>
+      </div>`;
+    });
+
+    box.innerHTML = html;
+    box.scrollIntoView({ behavior: "smooth" });
+  } catch (e) {
+    box.innerHTML = "تعذر تحميل السورة، تأكدي من الإنترنت.";
+  }
+}
+
+function closeSurah() {
+  const box = document.getElementById("surahView");
+  box.style.display = "none";
+  box.innerHTML = "";
+  document.getElementById("surahList").scrollIntoView({ behavior: "smooth" });
+}
+
+function ayahAudioUrl(s, v) {
+  return `https://everyayah.com/data/${RECITER_FOLDER}/${String(s).padStart(3,"0")}${String(v).padStart(3,"0")}.mp3`;
+}
+function playAyah(s, v) {
+  showPlayer(`سورة ${s} - آية ${v}`);
+  const p = document.getElementById("player");
+  p.onended = null;
+  p.src = ayahAudioUrl(s, v);
+  p.play();
+}
+function playSurah(s, total) {
+  showPlayer(`سورة ${s} - ${reciterName}`);
+  const p = document.getElementById("player");
+  if (reciterFull && reciterFull.surahs.includes(s)) {
+    p.onended = null;
+    p.src = fullSurahUrl(s);
+    p.play();
+    return;
+  }
+  // احتياطي: تشغيل آية بآية
+  let v = 1;
+  p.src = ayahAudioUrl(s, v);
+  p.play();
+  p.onended = () => {
+    v++;
+    if (v <= total) { p.src = ayahAudioUrl(s, v); p.play(); }
+  };
+}
+function showPlayer(t) {
+  document.getElementById("playerBox").style.display = "block";
+  document.getElementById("nowPlaying").innerText = t;
+}
+
+/* ========== الأذكار ========== */
+let dhikrIndex = new Date().getDate() % ADHKAR.length;
+function renderDhikr() {
+  document.getElementById("adhkarToday").innerHTML = `<p class="dua">${ADHKAR[dhikrIndex]}</p>`;
+}
+function nextDhikr() { dhikrIndex = (dhikrIndex + 1) % ADHKAR.length; renderDhikr(); }
+renderDhikr();
+
+/* ========== التسبيح ========== */
+let count = +localStorage.getItem("tasbihCount") || 0;
+document.getElementById("count").innerText = count;
+function tap() {
+  count++;
+  document.getElementById("count").innerText = count;
+  localStorage.setItem("tasbihCount", count);
+  if (navigator.vibrate) navigator.vibrate(30);
+}
+function resetCount() {
+  count = 0;
+  document.getElementById("count").innerText = 0;
+  localStorage.setItem("tasbihCount", 0);
+}
+
+/* ========== الأدعية ========== */
+document.getElementById("duaList").innerHTML = DUAS.map(d =>
+  `<div class="card dua"><h3>${d.title}</h3><p>${d.text}</p></div>`).join("");
+
+/* تسجيل خدمة التشغيل بدون إنترنت (اختياري) */
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>

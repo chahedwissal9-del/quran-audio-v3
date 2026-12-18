@@ -1,0 +1,14 @@
+{
+  "name": "مصحفي - صدقة جارية عن روح اسلام فرحاني",
+  "short_name": "مصحفي",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f5ef",
+  "theme_color": "#1b5e4a",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
